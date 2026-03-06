@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Odd Business Models</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0f0e0c;
+    --paper: #f5f0e8;
+    --accent: #c84b1f;
+    --gold: #d4a017;
+    --muted: #7a7060;
+    --card-bg: #faf7f2;
+    --border: #d9d0bc;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Grain texture overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.4;
+  }
+
+  header {
+    padding: 60px 40px 40px;
+    border-bottom: 2px solid var(--ink);
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+
+  .header-left .eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.4rem, 5vw, 4rem);
+    line-height: 1.05;
+    font-weight: 700;
+  }
+
+  h1 em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .header-right {
+    font-size: 13px;
+    color: var(--muted);
+    max-width: 240px;
+    line-height: 1.6;
+    font-weight: 300;
+    text-align: right;
+  }
+
+  /* Filter bar */
+  .filter-bar {
+    padding: 20px 40px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .filter-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-right: 8px;
+  }
+
+  .filter-btn {
+    padding: 6px 16px;
+    border: 1.5px solid var(--border);
+    background: transparent;
+    border-radius: 2px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: var(--ink);
+  }
+
+  .filter-btn:hover, .filter-btn.active {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+
+  /* Grid */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 0;
+    padding: 0;
+  }
+
+  .card {
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 32px 28px;
+    background: var(--card-bg);
+    cursor: pointer;
+    transition: background 0.2s;
+    position: relative;
+    overflow: hidden;
+    animation: fadeIn 0.4s ease both;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card:hover {
+    background: #fff;
+  }
+
+  .card:hover .card-arrow {
+    transform: translateX(4px);
+  }
+
+  .card-number {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+
+  .card-tag {
+    display: inline-block;
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 2px;
+    margin-bottom: 14px;
+  }
+
+  .tag-razor { background: #fde8d8; color: #9a3412; }
+  .tag-platform { background: #dbeafe; color: #1e40af; }
+  .tag-subscription { background: #d1fae5; color: #065f46; }
+  .tag-attention { background: #fef3c7; color: #92400e; }
+  .tag-aggregator { background: #ede9fe; color: #5b21b6; }
+  .tag-data { background: #fce7f3; color: #9d174d; }
+  .tag-freemium { background: #e0f2fe; color: #0c4a6e; }
+  .tag-marketplace { background: #f0fdf4; color: #14532d; }
+  .tag-network { background: #fff7ed; color: #7c2d12; }
+  .tag-servitization { background: #ecfdf5; color: #064e3b; }
+  .tag-membership { background: #fdf4ff; color: #6b21a8; }
+  .tag-whale { background: #fff1f2; color: #9f1239; }
+
+  .card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.35rem;
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 10px;
+  }
+
+  .card-company {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    margin-bottom: 12px;
+    letter-spacing: 0.05em;
+  }
+
+  .card-desc {
+    font-size: 13.5px;
+    color: #3a3530;
+    line-height: 1.65;
+    font-weight: 300;
+  }
+
+  .card-arrow {
+    position: absolute;
+    bottom: 28px;
+    right: 28px;
+    font-size: 20px;
+    color: var(--muted);
+    transition: transform 0.2s;
+  }
+
+  .card-footer {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .insight-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .insight-value {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  /* Modal */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15,14,12,0.75);
+    z-index: 500;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+  }
+
+  .modal-overlay.open {
+    display: flex;
+    animation: fadeOverlay 0.25s ease;
+  }
+
+  @keyframes fadeOverlay {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .modal {
+    background: var(--card-bg);
+    max-width: 600px;
+    width: 100%;
+    max-height: 88vh;
+    overflow-y: auto;
+    border: 2px solid var(--ink);
+    animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  @keyframes slideUp {
+    from { transform: translateY(30px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  .modal-header {
+    padding: 32px 32px 0;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 24px;
+    position: relative;
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 24px;
+    right: 24px;
+    width: 32px; height: 32px;
+    display: flex; align-items: center; justify-content: center;
+    border: 1.5px solid var(--border);
+    background: transparent;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--muted);
+    transition: all 0.2s;
+  }
+
+  .modal-close:hover { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+  .modal-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin: 12px 0 6px;
+    padding-right: 40px;
+  }
+
+  .modal-company {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--accent);
+  }
+
+  .modal-body {
+    padding: 28px 32px 32px;
+  }
+
+  .modal-section {
+    margin-bottom: 24px;
+  }
+
+  .modal-section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  .modal-section p {
+    font-size: 14px;
+    line-height: 1.7;
+    color: #3a3530;
+    font-weight: 300;
+  }
+
+  .how-it-works {
+    background: var(--paper);
+    border-left: 3px solid var(--accent);
+    padding: 14px 16px;
+    font-size: 14px;
+    line-height: 1.7;
+    color: #3a3530;
+  }
+
+  .lessons-list {
+    list-style: none;
+  }
+
+  .lessons-list li {
+    font-size: 13.5px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 10px;
+    line-height: 1.5;
+    color: #3a3530;
+  }
+
+  .lessons-list li::before {
+    content: '→';
+    color: var(--accent);
+    flex-shrink: 0;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .stat-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+
+  .stat-box {
+    border: 1px solid var(--border);
+    padding: 12px;
+    text-align: center;
+  }
+
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .stat-lbl {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* No results */
+  .no-results {
+    padding: 80px 40px;
+    text-align: center;
+    color: var(--muted);
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    font-style: italic;
+    grid-column: 1/-1;
+  }
+
+  /* Count */
+  .results-count {
+    padding: 14px 40px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+  }
+
+  @media (max-width: 600px) {
+    header { padding: 40px 20px 30px; }
+    .filter-bar { padding: 16px 20px; }
+    .grid { grid-template-columns: 1fr; }
+    .card { padding: 24px 20px; }
+    .modal-header, .modal-body { padding: 24px 20px; }
+    .stat-row { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <div class="eyebrow">Business Intelligence Series</div>
+    <h1>How <em>Odd</em><br>Businesses<br>Make Money</h1>
+    <div style="margin-top:14px; font-family:'DM Mono',monospace; font-size:11px; color:var(--muted); letter-spacing:0.1em;">By Pratham Budal &mdash; Nepal 🇳🇵</div>
+    <div style="margin-top:10px; display:flex; gap:12px;">
+      <a href="https://instagram.com/prathambudal" target="_blank" title="Instagram" style="display:flex;align-items:center;gap:6px;text-decoration:none;color:var(--muted);font-family:'DM Mono',monospace;font-size:11px;letter-spacing:0.05em;transition:color 0.2s;" onmouseover="this.style.color='#c84b1f'" onmouseout="this.style.color='var(--muted)'">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.8" fill="currentColor" stroke="none"/></svg>
+        @prathambudal
+      </a>
+      <a href="https://github.com/prathambudal" target="_blank" title="GitHub" style="display:flex;align-items:center;gap:6px;text-decoration:none;color:var(--muted);font-family:'DM Mono',monospace;font-size:11px;letter-spacing:0.05em;transition:color 0.2s;" onmouseover="this.style.color='#c84b1f'" onmouseout="this.style.color='var(--muted)'">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.418 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.009-.868-.014-1.703-2.782.604-3.369-1.34-3.369-1.34-.454-1.156-1.11-1.463-1.11-1.463-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0 1 12 6.836a9.59 9.59 0 0 1 2.504.337c1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.203 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.578.688.48C19.138 20.163 22 16.418 22 12c0-5.523-4.477-10-10-10z"/></svg>
+        prathambudal
+      </a>
+    </div>
+  </div>
+  <div class="header-right">
+    18 unconventional business models that challenge how you think about value creation, pricing, and profit.
+  </div>
+</header>
+
+<div class="filter-bar">
+  <span class="filter-label">Filter →</span>
+  <button class="filter-btn active" data-filter="all">All</button>
+  <button class="filter-btn" data-filter="razor">Razor & Blade</button>
+  <button class="filter-btn" data-filter="platform">Platform</button>
+  <button class="filter-btn" data-filter="subscription">Subscription</button>
+  <button class="filter-btn" data-filter="attention">Attention</button>
+  <button class="filter-btn" data-filter="freemium">Freemium</button>
+  <button class="filter-btn" data-filter="data">Data</button>
+  <button class="filter-btn" data-filter="aggregator">Aggregator</button>
+  <button class="filter-btn" data-filter="marketplace">Marketplace</button>
+  <button class="filter-btn" data-filter="network">Network</button>
+  <button class="filter-btn" data-filter="servitization">Servitization</button>
+  <button class="filter-btn" data-filter="membership">Membership</button>
+  <button class="filter-btn" data-filter="whale">Whale Model</button>
+</div>
+
+<div class="results-count" id="resultsCount">Showing 15 models</div>
+
+<div class="grid" id="grid"></div>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modal">
+    <div class="modal-header">
+      <button class="modal-close" id="modalClose">✕</button>
+      <div id="modalTag"></div>
+      <div class="modal-title" id="modalTitle"></div>
+      <div class="modal-company" id="modalCompany"></div>
+    </div>
+    <div class="modal-body">
+      <div class="modal-section">
+        <div class="modal-section-label">The Big Idea</div>
+        <p id="modalBigIdea"></p>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-label">How It Actually Works</div>
+        <div class="how-it-works" id="modalHow"></div>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-label">Key Numbers</div>
+        <div class="stat-row" id="modalStats"></div>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-label">Lessons for You</div>
+        <ul class="lessons-list" id="modalLessons"></ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const models = [
+  {
+    id: 1,
+    tag: "razor",
+    tagClass: "tag-razor",
+    tagLabel: "Razor & Blade",
+    title: "Sell the Printer Cheap. Sell the Ink Expensive.",
+    company: "HP / Epson / Canon",
+    shortDesc: "Give away the hardware almost for free, then charge a fortune for the consumables they'll need forever. A classic lock-in play that generates recurring revenue from a one-time sale.",
+    bigIdea: "The real product isn't what you sell first — it's what customers need to keep buying. By subsidizing or losing money on the initial purchase, you create a captive audience that must return.",
+    how: "A printer costs $50 but uses ink cartridges that cost $30 each and run out every few months. Over 5 years, a customer spends $300+ on ink for a $50 printer. HP's ink business generates more profit than its hardware business.",
+    stats: [
+      { num: "~80%", lbl: "HP's profit from ink" },
+      { num: "$30", lbl: "Avg cartridge price" },
+      { num: "3–4x", lbl: "Ink markup vs cost" }
+    ],
+    lessons: [
+      "Think about lifetime customer value, not just the first transaction.",
+      "Creating switching costs (proprietary cartridges) is a legitimate competitive moat.",
+      "Gillette invented this model — razors cheap, blades expensive."
+    ],
+    insight: "Lock-in Strategy",
+    wtf: "You're often paying more for the ink than for the printer itself."
+  },
+  {
+    id: 2,
+    tag: "attention",
+    tagClass: "tag-attention",
+    tagLabel: "Attention Economy",
+    title: "You Are the Product.",
+    company: "Facebook / Instagram / TikTok",
+    shortDesc: "The service is completely free. But advertisers pay billions to reach your eyeballs. The company's product is not content — it's your attention, packaged and sold.",
+    bigIdea: "When you don't pay for a product, you ARE the product. Social media platforms convert human time and attention into a commodity that is auctioned to advertisers in real time.",
+    how: "Facebook earns ~$50/year per US user from advertisers. It shows you 5–10 ads per session. Advertisers pay per 1,000 impressions (CPM) or per click. The algorithm is designed to maximize time-on-platform because more time = more ad inventory.",
+    stats: [
+      { num: "$58", lbl: "Avg revenue/US user/yr" },
+      { num: "2.3B", lbl: "Daily active users" },
+      { num: "$0", lbl: "Cost to user" }
+    ],
+    lessons: [
+      "Engagement and addiction are features, not bugs, in this model.",
+      "The true customer is the advertiser; the user is the inventory.",
+      "This model scales infinitely — one more user costs almost nothing to serve."
+    ],
+    insight: "Attention = Revenue",
+    wtf: "Facebook makes more from you than most companies charge their paying customers."
+  },
+  {
+    id: 3,
+    tag: "platform",
+    tagClass: "tag-platform",
+    tagLabel: "Platform",
+    title: "Own the Marketplace, Not the Inventory.",
+    company: "Airbnb / Uber / Amazon Marketplace",
+    shortDesc: "Build a platform connecting buyers and sellers. Take a cut of every transaction. The genius: you own nothing, employ no one, yet extract value from every exchange.",
+    bigIdea: "Platform businesses don't create value — they enable others to create value, then tax the transaction. Airbnb owns no hotels. Uber owns no cars. Yet they're worth more than most hotel chains or taxi companies.",
+    how: "Airbnb charges hosts 3% + guests 14% service fee on every booking. They never own a room. They spend money on trust/safety systems, customer service, and marketing. Everything else is provided by the community.",
+    stats: [
+      { num: "~14%", lbl: "Guest service fee" },
+      { num: "0", lbl: "Properties owned" },
+      { num: "$75B", lbl: "Airbnb valuation" }
+    ],
+    lessons: [
+      "The hardest part of platforms is solving the 'cold start problem' — getting both sides onboard.",
+      "Network effects make platforms winner-take-all: more users → more value → more users.",
+      "Trust infrastructure (ratings, reviews, insurance) is the real product."
+    ],
+    insight: "Asset-Light Dominance",
+    wtf: "The world's largest hotel chain owns zero hotels."
+  },
+  {
+    id: 4,
+    tag: "freemium",
+    tagClass: "tag-freemium",
+    tagLabel: "Freemium",
+    title: "Give 95% Away Free. Charge the 5%.",
+    company: "Spotify / Dropbox / LinkedIn",
+    shortDesc: "Most users get a genuinely useful free version. A small minority converts to paid. That minority funds everyone. The free users aren't charity — they're marketing.",
+    bigIdea: "In digital products, the marginal cost of serving one more free user is near zero. So giving the product away to millions is cheap. If even 2–5% convert to paid, and the product is good enough, the math works.",
+    how: "Spotify has 600M users. Only ~250M pay (~42%). But paying users pay $10–16/month. Those subscribers fund royalty payments for all 600M listeners. Free users hear ads AND act as a try-before-you-buy funnel.",
+    stats: [
+      { num: "42%", lbl: "Spotify's paid conversion" },
+      { num: "$11", lbl: "Avg monthly subscription" },
+      { num: "2–5%", lbl: "Typical SaaS conversion" }
+    ],
+    lessons: [
+      "The free tier must be genuinely good — fake free products don't convert.",
+      "Identify which features make premium irresistible (no ads, offline mode, better quality).",
+      "Network effects help: free users bring in friends who eventually pay."
+    ],
+    insight: "Conversion Funnel",
+    wtf: "Most Spotify users have never paid a cent, and Spotify is fine with that."
+  },
+  {
+    id: 5,
+    tag: "subscription",
+    tagClass: "tag-subscription",
+    tagLabel: "Subscription",
+    title: "The Business That Earns While You Sleep.",
+    company: "Netflix / Dollar Shave Club / HelloFresh",
+    shortDesc: "Instead of selling once, sell the same thing every month. Predictable revenue, high lifetime value, and the psychological power of inertia — most people forget to cancel.",
+    bigIdea: "Subscription converts a one-time purchase into a revenue stream. The key metric is LTV (Lifetime Value) vs CAC (Customer Acquisition Cost). As long as customers stay long enough, the math works even if you lose money acquiring them.",
+    how: "Dollar Shave Club spent ~$25 acquiring a customer (their famous $4,500 ad cost / signups). But subscribers paid ~$10/month and stayed ~24 months = $240 LTV. Sold to Unilever for $1B.",
+    stats: [
+      { num: "$240", lbl: "Avg DSC subscriber LTV" },
+      { num: "24 mo", lbl: "Avg subscription length" },
+      { num: "$1B", lbl: "Unilever acquisition" }
+    ],
+    lessons: [
+      "Focus on churn rate — even 5% monthly churn destroys long-term value.",
+      "Convenience and habit formation are the real product, not the item itself.",
+      "Subscription transforms cash flow from unpredictable to forecastable."
+    ],
+    insight: "Recurring Revenue",
+    wtf: "Netflix's biggest challenge isn't growth — it's stopping people from cancelling."
+  },
+  {
+    id: 6,
+    tag: "data",
+    tagClass: "tag-data",
+    tagLabel: "Data Monetization",
+    title: "The Free App That Sells Your Behavior.",
+    company: "Google / Weather.com / Spotify",
+    shortDesc: "Offer a free service. Collect behavioral data from millions of users. Sell insights, predictions, and targeting capabilities to companies who want to reach those people.",
+    bigIdea: "Data at scale becomes extraordinarily valuable. Google doesn't sell ads — it sells the ability to predict human intent. When you search 'best running shoes', you're revealing purchase intent worth real money to Nike.",
+    how: "Google processes 8.5B searches/day. Each search is tagged with location, device, time, prior behavior. Advertisers bid in real-time auctions for the right to appear for specific search terms. Google's auction system extracts maximum willingness-to-pay from each advertiser.",
+    stats: [
+      { num: "8.5B", lbl: "Daily Google searches" },
+      { num: "~$280B", lbl: "Google ad revenue/yr" },
+      { num: "$0", lbl: "Cost to search" }
+    ],
+    lessons: [
+      "Data is valuable only when combined with distribution and scale.",
+      "The most valuable data is behavioral (what you do) not demographic (who you are).",
+      "Data moats are hard to replicate — a 10-year head start matters enormously."
+    ],
+    insight: "Behavioral Intelligence",
+    wtf: "Google knows what you want before you've finished typing."
+  },
+  {
+    id: 7,
+    tag: "aggregator",
+    tagClass: "tag-aggregator",
+    tagLabel: "Aggregator",
+    title: "Be the Place People Come First.",
+    company: "Booking.com / Trivago / Skyscanner",
+    shortDesc: "Aggregate supply from many providers, become the go-to destination for discovery, then charge suppliers for access to your demand. The aggregator controls the relationship with the customer.",
+    bigIdea: "Aggregators don't own supply — they own demand. When consumers habitually come to you first, suppliers must pay for placement. Ben Thompson calls this 'Aggregation Theory': whoever controls user relationships controls the ecosystem.",
+    how: "Booking.com lists ~28M accommodation options. Hotels pay 15–25% commission on every booking. Hotels can't refuse because Booking.com controls the customer. The customer loyalty belongs to Booking, not the hotel.",
+    stats: [
+      { num: "15–25%", lbl: "Hotel commission rate" },
+      { num: "28M", lbl: "Listed properties" },
+      { num: "$17B", lbl: "Booking.com revenue/yr" }
+    ],
+    lessons: [
+      "Aggregators start by adding value (helping users find options) then extract value (charging suppliers).",
+      "Once you own customer relationships at scale, suppliers have no choice but to participate.",
+      "The consumer-facing UX is the actual product — it must be exceptional."
+    ],
+    insight: "Demand Ownership",
+    wtf: "Hotels hate Booking.com but can't live without it."
+  },
+  {
+    id: 8,
+    tag: "marketplace",
+    tagClass: "tag-marketplace",
+    tagLabel: "Marketplace",
+    title: "Take 30% of Everything. Forever.",
+    company: "Apple App Store / Steam / Etsy",
+    shortDesc: "Build a platform where others sell their work. Charge a percentage of every sale. The platform owner earns from every transaction without creating a single product.",
+    bigIdea: "App stores are toll booths on digital commerce. Apple built iOS into a platform, then mandated all app revenue flows through them at 30%. Because the platform is essential, developers have no choice.",
+    how: "Apple takes 30% of App Store purchases and in-app payments. Developers build apps (doing the hard work), Apple provides distribution and payment processing. Apple's 'services' segment — mostly App Store — earns $85B/year with extremely high margins.",
+    stats: [
+      { num: "30%", lbl: "Apple's cut" },
+      { num: "$85B", lbl: "Apple Services revenue/yr" },
+      { num: "1.8M", lbl: "Apps on App Store" }
+    ],
+    lessons: [
+      "Platforms that become essential infrastructure can charge rent indefinitely.",
+      "Network effects create moats: more users → more developers → better apps → more users.",
+      "The antitrust risk is real — Epic vs Apple tested this exact model."
+    ],
+    insight: "Platform Tax",
+    wtf: "Apple earns more from other people's apps than most software companies earn from their own."
+  },
+  {
+    id: 9,
+    tag: "network",
+    tagClass: "tag-network",
+    tagLabel: "Network Effects",
+    title: "Worthless Alone. Invaluable Together.",
+    company: "WhatsApp / Visa / LinkedIn",
+    shortDesc: "A product that becomes more valuable as more people use it. The network itself is the product. Once critical mass is reached, competitors face an almost insurmountable barrier.",
+    bigIdea: "Metcalfe's Law: a network's value grows proportionally to the square of its users. WhatsApp with 1 user is useless. With 2 billion, it's essential infrastructure. The trick is surviving to critical mass.",
+    how: "WhatsApp was acquired for $19B with only 55 employees and $20M revenue. The value was entirely in its 450M user network. Those users had invited their contacts, who had invited theirs — an organic viral loop that would cost billions to replicate.",
+    stats: [
+      { num: "2B+", lbl: "WhatsApp users" },
+      { num: "55", lbl: "Employees at acquisition" },
+      { num: "$19B", lbl: "Facebook paid in 2014" }
+    ],
+    lessons: [
+      "Getting to critical mass is the hardest part — the product may seem worthless at first.",
+      "Network effects create natural monopolies; most markets end up with 1–2 dominant players.",
+      "Viral loops (invite a friend) are the cheapest growth mechanism."
+    ],
+    insight: "Metcalfe's Law",
+    wtf: "$19B for 55 employees. The network was worth $345M per employee."
+  },
+  {
+    id: 10,
+    tag: "razor",
+    tagClass: "tag-razor",
+    tagLabel: "Razor & Blade",
+    title: "The Console That Loses Money. The Game That Doesn't.",
+    company: "Sony PlayStation / Microsoft Xbox",
+    shortDesc: "Sell gaming consoles at or below cost. Make massive profits on game sales, subscriptions, and DLC. The hardware is a delivery mechanism for the real product.",
+    bigIdea: "Sony reportedly sold the PS4 at a loss or breakeven at launch. The hardware is a Trojan horse that locks you into their ecosystem of games, subscriptions (PS Plus), and digital purchases. Every game you buy is profit.",
+    how: "Sony takes ~30% of every PlayStation Store purchase. PS Plus subscription costs $60–120/year. Once you own a library of games, switching to Xbox means abandoning them. The switching cost keeps you loyal.",
+    stats: [
+      { num: "30%", lbl: "Sony's cut per game sale" },
+      { num: "$60–120", lbl: "PS Plus/year" },
+      { num: "~$50", lbl: "Avg spend on games/console owner/yr" }
+    ],
+    lessons: [
+      "Hardware can be a customer acquisition cost when software margins are high.",
+      "Switching costs from game libraries create powerful lock-in.",
+      "This is why console makers fight hard over exclusive titles."
+    ],
+    insight: "Ecosystem Lock-In",
+    wtf: "Sony may have sold some PlayStation models at a hardware loss — and still made billions."
+  },
+  {
+    id: 11,
+    tag: "subscription",
+    tagClass: "tag-subscription",
+    tagLabel: "Subscription",
+    title: "Rent the Software. Own the Customer.",
+    company: "Adobe / Salesforce / Microsoft 365",
+    shortDesc: "Shift from selling software once (for $500) to renting it monthly (for $20/month). Sounds worse for customers, but creates predictable, growing revenue streams worth far more.",
+    bigIdea: "Adobe's shift from boxed software to Creative Cloud was controversial. But it transformed Adobe's revenue from lumpy (big release years vs quiet years) to smooth and growing. Wall Street rewarded this with a massively higher valuation.",
+    how: "Photoshop used to cost ~$700 once. Now Creative Cloud is ~$55/month = $660/year. Within 1–2 years, customers pay more than before — AND can't stop without losing access to their files. Adobe's revenue tripled after the switch.",
+    stats: [
+      { num: "3x", lbl: "Adobe revenue post-SaaS shift" },
+      { num: "~30M", lbl: "Creative Cloud subscribers" },
+      { num: "~92%", lbl: "Adobe's recurring revenue %" }
+    ],
+    lessons: [
+      "Recurring revenue gets a much higher valuation multiple than one-time revenue.",
+      "The shift to SaaS also improves product: you can update continuously instead of every 3 years.",
+      "Customer lock-in deepens over time as workflows build around the product."
+    ],
+    insight: "SaaS Transformation",
+    wtf: "Adobe's stock went up 50% when they announced they were RAISING prices for customers."
+  },
+  {
+    id: 12,
+    tag: "platform",
+    tagClass: "tag-platform",
+    tagLabel: "Platform",
+    title: "Let Others Build. Tax the Ecosystem.",
+    company: "Amazon Web Services (AWS)",
+    shortDesc: "Amazon built infrastructure for its own e-commerce, then rented out excess capacity to other businesses. AWS now generates more profit than all of Amazon's retail business combined.",
+    bigIdea: "AWS started as an internal tool. Amazon realized the infrastructure it built — servers, storage, databases — was useful to everyone. By selling it as a service, they monetized spare capacity AND built a second business larger than the original.",
+    how: "AWS charges per-second for compute, per-GB for storage, per-request for services. Startups, enterprises, and governments all run on AWS. Netflix, Airbnb, and even the CIA use AWS. High switching costs (migration is painful) ensure retention.",
+    stats: [
+      { num: ">$100B", lbl: "AWS annual revenue run rate" },
+      { num: "33%", lbl: "Cloud market share" },
+      { num: "~30%", lbl: "Operating margin" }
+    ],
+    lessons: [
+      "Excess capacity can be monetized — what else do you have that others need?",
+      "Horizontal infrastructure businesses can be larger than vertical product businesses.",
+      "AWS funds Amazon's low-margin retail with its high-margin cloud profits."
+    ],
+    insight: "Infrastructure Monetization",
+    wtf: "Amazon's retail arm might lose money. AWS is what makes Amazon profitable."
+  },
+  {
+    id: 13,
+    tag: "attention",
+    tagClass: "tag-attention",
+    tagLabel: "Attention Economy",
+    title: "Give Away the News. Sell the Event.",
+    company: "Morning Brew / The Hustle / Bloomberg",
+    shortDesc: "Build a massive, loyal newsletter audience for free. Then sell sponsorships, events, courses, and premium tiers to that audience. The newsletter is the customer acquisition cost.",
+    bigIdea: "Morning Brew grew to 4M subscribers giving away free business news emails. Then sold for $75M to Business Insider. The audience was the asset. Advertisers paid to reach engaged, high-income readers who opened emails every morning.",
+    how: "Morning Brew earns ~$20–35 per subscriber/year from newsletter sponsorships. 4M subscribers × $25 = $100M/year potential. Referral programs turned readers into recruiters (share this, get a free mug), growing the list virally at near-zero cost.",
+    stats: [
+      { num: "4M+", lbl: "Newsletter subscribers" },
+      { num: "$75M", lbl: "Acquisition price" },
+      { num: "45%", lbl: "Average open rate" }
+    ],
+    lessons: [
+      "Owning an audience directly (email) is more valuable than renting attention (social media).",
+      "Content builds trust; trust enables monetization across multiple channels.",
+      "Referral loops are among the cheapest growth mechanisms ever invented."
+    ],
+    insight: "Owned Audience",
+    wtf: "Two college kids built a $75M business by writing a daily email."
+  },
+  {
+    id: 14,
+    tag: "marketplace",
+    tagClass: "tag-marketplace",
+    tagLabel: "Marketplace",
+    title: "The Insurance Company That Invests Your Premiums.",
+    company: "Berkshire Hathaway / Insurance Companies",
+    shortDesc: "Collect premiums upfront. Pay claims later. In the gap — called 'float' — invest the money. If you underwrite well, you earn twice: on insurance AND on investments.",
+    bigIdea: "Insurance is one of the world's most unusual business models. You collect money now for promises to pay later. If more comes in than goes out (underwriting profit) AND you earn returns on the float in between, it's a money-printing machine.",
+    how: "Warren Buffett calls insurance float his 'secret weapon.' Berkshire collects billions in premiums. Claims take time to materialize. That float — sometimes $150B+ — is invested in stocks and businesses. Buffett essentially gets paid to have money to invest.",
+    stats: [
+      { num: "$150B+", lbl: "Berkshire's float" },
+      { num: "~0%", lbl: "Effective cost of float" },
+      { num: "3rd", lbl: "Largest company on earth" }
+    ],
+    lessons: [
+      "Float is 'other people's money' — used to generate returns with no cost of capital.",
+      "This is why Warren Buffett loves insurance: it's the ideal holding company foundation.",
+      "Underwriting discipline matters: you must collect more in premiums than you pay in claims."
+    ],
+    insight: "Float Investing",
+    wtf: "Berkshire Hathaway is essentially a massive investment fund disguised as an insurance company."
+  },
+  {
+    id: 15,
+    tag: "data",
+    tagClass: "tag-data",
+    tagLabel: "Data",
+    title: "The Loyalty Card That Knows Everything.",
+    company: "Tesco Clubcard / Starbucks Rewards / Airlines",
+    shortDesc: "Offer discounts and points for joining a loyalty program. In exchange, track everything customers buy. Sell those behavioral insights to brands, or use them to optimize pricing and promotions.",
+    bigIdea: "Tesco's Clubcard data is so valuable that Tesco Dunnhumby (the data subsidiary) was valued at £2B — more than many supermarket chains. The 'discounts' are simply a data acquisition cost.",
+    how: "Starbucks Rewards has 34M active members who pre-load money onto the app (free float for Starbucks), buy more frequently, and generate detailed behavioral data. Starbucks knows your name, order, location, frequency, and mood preferences.",
+    stats: [
+      { num: "34M", lbl: "Starbucks Rewards members" },
+      { num: "$1.6B", lbl: "Customer prepay 'float'" },
+      { num: "55%", lbl: "US revenue from members" }
+    ],
+    lessons: [
+      "Loyalty programs are data collection systems with a marketing veneer.",
+      "Behavioral data at scale enables precision pricing and targeted promotions.",
+      "Members spend 2–3x more than non-members — loyalty drives revenue directly."
+    ],
+    insight: "Data Acquisition",
+    wtf: "Starbucks has $1.6B in 'free loans' from customers who pre-loaded their cards."
+  },
+  {
+    id: 16,
+    tag: "servitization",
+    tagClass: "tag-servitization",
+    tagLabel: "Servitization",
+    title: "Power by the Hour.",
+    company: "Rolls-Royce Jet Engines",
+    shortDesc: "Instead of selling a product, retain ownership and sell its output. Airlines pay per hour the engine flies — not to buy the engine. The manufacturer becomes a service provider for life.",
+    bigIdea: "Servitization flips the traditional sales model. Rolls-Royce doesn't sell jet engines — it sells 'thrust.' Airlines pay a flat fee per flying hour, and Rolls-Royce handles all maintenance. The asset stays on Rolls-Royce's books, not the airline's.",
+    how: "An airline once needed $20M+ CapEx to buy an engine. Now it pays an OpEx rate per flight hour — predictable, budgetable. Rolls-Royce monitors engine health in real time via sensors. Their 24/7 data centers track every engine in the sky globally.",
+    stats: [
+      { num: "~$900", lbl: "Charged per engine flight hour" },
+      { num: "4,000+", lbl: "Engines monitored live" },
+      { num: ">50%", lbl: "Rolls-Royce revenue from services" }
+    ],
+    lessons: [
+      "Incentive Alignment: in the old model, breakdowns meant spare parts revenue. Now breakdowns mean lost revenue for Rolls-Royce — so they're obsessed with reliability.",
+      "Servitization converts lumpy product revenue into smooth, recurring cash flows.",
+      "It shifts risk from the buyer to the seller — making the product easier to 'sell'."
+    ],
+    insight: "Incentive Alignment",
+    wtf: "Rolls-Royce earns more when planes fly more. They are financially motivated to keep your engine perfect."
+  },
+  {
+    id: 17,
+    tag: "membership",
+    tagClass: "tag-membership",
+    tagLabel: "Membership Squeeze",
+    title: "Sell Everything at Zero Profit. Charge for Entry.",
+    company: "Costco",
+    shortDesc: "Mark up products so low they barely cover costs. Lose money on famous loss leaders. Then charge customers just for the privilege of shopping — and make 100% of your profit from that fee.",
+    bigIdea: "Costco's product sales are essentially a break-even operation. Every dollar of net profit comes from annual membership fees. The strategy weaponizes the Sunk Cost Fallacy: once you've paid $120 to join, you shop there obsessively to 'get your money's worth.'",
+    how: "Costco caps markups at 14–15% vs the industry standard of 25–50%. They intentionally sell a $1.50 hot dog combo at a loss (the price hasn't changed since 1985). Yet they earn $4B+/year in net profit — almost entirely from $65–130 membership fees paid by 130M+ cardholders.",
+    stats: [
+      { num: "~100%", lbl: "Profit from memberships" },
+      { num: "14–15%", lbl: "Max product markup" },
+      { num: "$4B+", lbl: "Annual net profit" }
+    ],
+    lessons: [
+      "The Sunk Cost Fallacy is a business model: charge upfront, and customers will over-consume to justify the fee.",
+      "Loss leaders (the hot dog, the chicken) build emotional loyalty and foot traffic.",
+      "Membership creates a recurring revenue floor regardless of what customers actually buy."
+    ],
+    insight: "Sunk Cost Loyalty",
+    wtf: "Costco deliberately loses money on rotisserie chickens. The $4.99 chicken is a $40M/year marketing expense."
+  },
+  {
+    id: 18,
+    tag: "whale",
+    tagClass: "tag-whale",
+    tagLabel: "Whale Model",
+    title: "99% Play Free. 1% Pay for Everyone.",
+    company: "Clash of Clans / Genshin Impact / Tinder",
+    shortDesc: "Give the core product away to millions for free. Make all revenue from a tiny fraction of hyper-engaged 'Whales' who spend hundreds or thousands on digital items with zero marginal cost.",
+    bigIdea: "Up to 95% of users in F2P games never spend a cent. That's intentional. The free majority provides the ecosystem — the crowds, the competition, the social proof. The top 1–2% ('Whales') pay to stand out in that crowd, spending thousands on items that cost the company nothing to replicate.",
+    how: "Genshin Impact earns ~$60M/month. Most players never pay. But 'Whales' spend $500–5,000+ on character pulls (gacha mechanics). The gacha system uses variable reward psychology (like a slot machine) to maximize spend from high-value users. One whale can be worth 1,000 free players in revenue.",
+    stats: [
+      { num: "~2%", lbl: "Players who ever pay" },
+      { num: "~50%", lbl: "Revenue from top 0.15%" },
+      { num: "$0", lbl: "Marginal cost per digital item" }
+    ],
+    lessons: [
+      "Free users are a feature, not a bug — they create the ecosystem Whales pay to dominate.",
+      "Zero marginal cost digital goods make the Whale model extraordinarily high-margin.",
+      "Variable reward schedules (gacha, loot boxes) are psychologically engineered for maximum spend."
+    ],
+    insight: "Extreme Pareto Principle",
+    wtf: "A single 'Whale' player in some mobile games has spent over $1,000,000 on a free app."
+  }
+];
+
+const grid = document.getElementById('grid');
+const overlay = document.getElementById('modalOverlay');
+const modalClose = document.getElementById('modalClose');
+const resultsCount = document.getElementById('resultsCount');
+
+let activeFilter = 'all';
+
+function renderCards(filter) {
+  const filtered = filter === 'all' ? models : models.filter(m => m.tag === filter);
+  resultsCount.textContent = `Showing ${filtered.length} model${filtered.length !== 1 ? 's' : ''}`;
+  
+  if (filtered.length === 0) {
+    grid.innerHTML = '<div class="no-results">No models found for this category.</div>';
+    return;
+  }
+
+  grid.innerHTML = filtered.map((m, i) => `
+    <div class="card" data-id="${m.id}" style="animation-delay:${i * 0.04}s">
+      <div class="card-number">${String(m.id).padStart(2,'0')} / 18</div>
+      <div class="card-tag ${m.tagClass}">${m.tagLabel}</div>
+      <div class="card-title">${m.title}</div>
+      <div class="card-company">${m.company}</div>
+      <div class="card-desc">${m.shortDesc}</div>
+      <div class="card-footer">
+        <div>
+          <div class="insight-label">Key Insight</div>
+          <div class="insight-value">${m.insight}</div>
+        </div>
+      </div>
+      <div class="card-arrow">→</div>
+    </div>
+  `).join('');
+
+  document.querySelectorAll('.card').forEach(card => {
+    card.addEventListener('click', () => openModal(parseInt(card.dataset.id)));
+  });
+}
+
+function openModal(id) {
+  const m = models.find(x => x.id === id);
+  document.getElementById('modalTag').innerHTML = `<div class="card-tag ${m.tagClass}" style="margin-bottom:8px">${m.tagLabel}</div>`;
+  document.getElementById('modalTitle').textContent = m.title;
+  document.getElementById('modalCompany').textContent = m.company;
+  document.getElementById('modalBigIdea').textContent = m.bigIdea;
+  document.getElementById('modalHow').textContent = m.how;
+  document.getElementById('modalStats').innerHTML = m.stats.map(s => `
+    <div class="stat-box">
+      <div class="stat-num">${s.num}</div>
+      <div class="stat-lbl">${s.lbl}</div>
+    </div>
+  `).join('');
+  document.getElementById('modalLessons').innerHTML = m.lessons.map(l => `
+    <li>${l}</li>
+  `).join('');
+  overlay.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  overlay.classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+modalClose.addEventListener('click', closeModal);
+overlay.addEventListener('click', e => { if (e.target === overlay) closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeFilter = btn.dataset.filter;
+    renderCards(activeFilter);
+  });
+});
+
+renderCards('all');
+</script>
+
+<footer style="padding: 40px; border-top: 2px solid var(--ink); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 20px;">
+  <div style="font-family:'Playfair Display',serif; font-size:1.1rem; font-style:italic; color:var(--muted);">How Odd Businesses Make Money</div>
+  <div style="display:flex; flex-direction:column; align-items:flex-end; gap:10px;">
+    <div style="font-family:'DM Mono',monospace; font-size:11px; letter-spacing:0.15em; color:var(--muted);">Curated by <span style="color:var(--ink); font-weight:500;">Pratham Budal</span> &mdash; Nepal 🇳🇵</div>
+    <div style="display:flex; gap:16px;">
+      <a href="https://instagram.com/prathambudal" target="_blank" style="display:flex;align-items:center;gap:7px;text-decoration:none;color:var(--muted);font-family:'DM Mono',monospace;font-size:11px;letter-spacing:0.05em;border:1.5px solid var(--border);padding:6px 12px;transition:all 0.2s;" onmouseover="this.style.color='var(--ink)';this.style.borderColor='var(--ink)'" onmouseout="this.style.color='var(--muted)';this.style.borderColor='var(--border)'">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.8" fill="currentColor" stroke="none"/></svg>
+        @prathambudal
+      </a>
+      <a href="https://github.com/prathambudal" target="_blank" style="display:flex;align-items:center;gap:7px;text-decoration:none;color:var(--muted);font-family:'DM Mono',monospace;font-size:11px;letter-spacing:0.05em;border:1.5px solid var(--border);padding:6px 12px;transition:all 0.2s;" onmouseover="this.style.color='var(--ink)';this.style.borderColor='var(--ink)'" onmouseout="this.style.color='var(--muted)';this.style.borderColor='var(--border)'">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.418 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.009-.868-.014-1.703-2.782.604-3.369-1.34-3.369-1.34-.454-1.156-1.11-1.463-1.11-1.463-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0 1 12 6.836a9.59 9.59 0 0 1 2.504.337c1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.203 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.578.688.48C19.138 20.163 22 16.418 22 12c0-5.523-4.477-10-10-10z"/></svg>
+        prathambudal
+      </a>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
